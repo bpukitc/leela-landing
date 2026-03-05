@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ліла — Гра Життя | Стародавня Гра Самопізнання</title>
+  <meta name="description"
+    content="Ліла — стародавня індійська гра самопізнання. 72 стани буття, трансформація свідомості та подорож углиб себе." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ============================================ */
+    /*  CSS CUSTOM PROPERTIES & RESET               */
+    /* ============================================ */
+    :root {
+      --color-bg: #0c0a15;
+      --color-bg-soft: #130f24;
+      --color-surface: rgba(255, 255, 255, 0.04);
+      --color-glass: rgba(255, 255, 255, 0.06);
+      --color-glass-border: rgba(255, 255, 255, 0.1);
+      --color-text: #e8e4f0;
+      --color-text-muted: #9b93ad;
+      --color-accent-purple: #a78bfa;
+      --color-accent-gold: #f5c842;
+      --color-accent-warm: #e8a050;
+      --gradient-main: linear-gradient(135deg, #6d28d9 0%, #a78bfa 40%, #f5c842 100%);
+      --gradient-section: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-soft) 100%);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* ============================================ */
+    /*  UTILITY                                     */
+    /* ============================================ */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-label {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .section-desc {
+      color: var(--color-text-muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+      line-height: 1.8;
+    }
+
+    .glass-card {
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Scroll-reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================ */
+    /*  NAVIGATION                                  */
+    /* ============================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 16px 0;
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+
+    .navbar.scrolled {
+      background: rgba(12, 10, 21, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--color-glass-border);
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--color-text);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background: var(--gradient-main);
+      border-radius: 1px;
+      transition: width 0.3s var(--ease-out-expo);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      padding: 4px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--color-text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* ============================================ */
+    /*  HERO SECTION                                */
+    /* ============================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding: 120px 24px 80px;
+    }
+
+    /* Animated Blur Circles */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .blur-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      animation: float-blob 12s ease-in-out infinite alternate;
+    }
+
+    .blur-circle:nth-child(1) {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #7c3aed 0%, transparent 70%);
+      top: -10%;
+      left: -5%;
+      animation-delay: 0s;
+      animation-duration: 14s;
+    }
+
+    .blur-circle:nth-child(2) {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #f5c842 0%, transparent 70%);
+      bottom: -10%;
+      right: -5%;
+      animation-delay: -4s;
+      animation-duration: 16s;
+    }
+
+    .blur-circle:nth-child(3) {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, #a78bfa 0%, transparent 70%);
+      top: 40%;
+      left: 50%;
+      animation-delay: -7s;
+      animation-duration: 18s;
+    }
+
+    .blur-circle:nth-child(4) {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #e8a050 0%, transparent 70%);
+      top: 20%;
+      right: 15%;
+      animation-delay: -2s;
+      animation-duration: 20s;
+    }
+
+    @keyframes float-blob {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      33% {
+        transform: translate(40px, -30px) scale(1.08);
+      }
+
+      66% {
+        transform: translate(-20px, 40px) scale(0.95);
+      }
+
+      100% {
+        transform: translate(30px, -20px) scale(1.05);
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      backdrop-filter: blur(10px);
+      color: var(--color-accent-gold);
+      margin-bottom: 28px;
+      animation: fadeInDown 1s var(--ease-out-expo) both;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      animation: fadeInDown 1s 0.15s var(--ease-out-expo) both;
+    }
+
+    .hero h1 .accent {
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--color-text-muted);
+      margin-bottom: 40px;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.8;
+      animation: fadeInDown 1s 0.3s var(--ease-out-expo) both;
+    }
+
+    .hero-cta {
+      animation: fadeInDown 1s 0.45s var(--ease-out-expo) both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0c0a15;
+      background: var(--gradient-main);
+      background-size: 200% 200%;
+      box-shadow: 0 4px 30px rgba(167, 139, 250, 0.3);
+      transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s;
+      animation: gradient-shift 4s ease-in-out infinite;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 40px rgba(167, 139, 250, 0.5);
+    }
+
+    .btn-primary svg {
+      transition: transform 0.3s;
+    }
+
+    .btn-primary:hover svg {
+      transform: translateX(4px);
+    }
+
+    @keyframes gradient-shift {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      animation: pulse-down 2s ease-in-out infinite;
+    }
+
+    .scroll-indicator .line {
+      width: 1px;
+      height: 30px;
+      background: linear-gradient(to bottom, var(--color-accent-purple), transparent);
+    }
+
+    @keyframes pulse-down {
+
+      0%,
+      100% {
+        opacity: 0.4;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(6px);
+      }
+    }
+
+    /* ============================================ */
+    /*  ABOUT SECTION                               */
+    /* ============================================ */
+    .about {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+
+    .about-visual .mandala {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #6d28d9, #a78bfa, #f5c842, #e8a050, #6d28d9);
+      opacity: 0.15;
+      animation: rotate-slow 40s linear infinite;
+    }
+
+    .about-visual .stat-card {
+      position: absolute;
+      padding: 20px 28px;
+      border-radius: 16px;
+    }
+
+    .about-visual .stat-card.top {
+      top: 20%;
+      right: 0;
+    }
+
+    .about-visual .stat-card.bottom {
+      bottom: 20%;
+      left: 0;
+    }
+
+    .stat-card .number {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    @keyframes rotate-slow {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .about-text .section-desc {
+      margin-bottom: 24px;
+    }
+
+    .about-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .about-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+    }
+
+    .about-features li .icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+
+    /* ============================================ */
+    /*  BOARD SECTION                               */
+    /* ============================================ */
+    .board-section {
+      padding: 120px 0;
+      text-align: center;
+    }
+
+    .board-section .section-header {
+      margin-bottom: 60px;
+    }
+
+    .board-section .section-desc {
+      margin: 0 auto;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 24px;
+      border-radius: 24px;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      backdrop-filter: blur(20px);
+    }
+
+    .board-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all 0.35s var(--ease-out-expo);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board-cell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: var(--gradient-main);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+
+    .board-cell:hover {
+      border-color: rgba(167, 139, 250, 0.3);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 8px 30px rgba(167, 139, 250, 0.15);
+    }
+
+    .board-cell:hover::before {
+      opacity: 0.15;
+    }
+
+    .board-cell span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .board-cell:hover span {
+      color: var(--color-text);
+    }
+
+    /* Special cells — snakes and ladders */
+    .board-cell.special {
+      border-color: rgba(245, 200, 66, 0.15);
+    }
+
+    .board-cell.special::before {
+      background: linear-gradient(135deg, #f5c842, #e8a050);
+    }
+
+    /* ============================================ */
+    /*  HOW IT WORKS                                */
+    /* ============================================ */
+    .how-section {
+      padding: 120px 0;
+    }
+
+    .how-section .section-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .how-section .section-desc {
+      margin: 0 auto;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    .step-card {
+      padding: 40px 32px;
+      text-align: center;
+      border-radius: 24px;
+      position: relative;
+      transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s;
+    }
+
+    .step-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(167, 139, 250, 0.1);
+    }
+
+    .step-number {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 700;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0.3;
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .step-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 1.6rem;
+    }
+
+    .step-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .step-card p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    /* Connector line between steps */
+    .step-card:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -15px;
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(to right, var(--color-glass-border), transparent);
+    }
+
+    /* ============================================ */
+    /*  TESTIMONIALS                                */
+    /* ============================================ */
+    .testimonials {
+      padding: 120px 0;
+    }
+
+    .testimonials .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .testimonials .section-desc {
+      margin: 0 auto;
+    }
+
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .testimonial-card {
+      padding: 36px;
+      border-radius: 20px;
+      transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(167, 139, 250, 0.08);
+    }
+
+    .testimonial-quote {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      line-height: 1;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .testimonial-text {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.8;
+      font-style: italic;
+      margin-bottom: 24px;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .testimonial-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--gradient-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0c0a15;
+    }
+
+    .testimonial-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .testimonial-role {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ============================================ */
+    /*  CTA SECTION                                 */
+    /* ============================================ */
+    .cta-section {
+      padding: 100px 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .cta-section .cta-box {
+      padding: 80px 40px;
+      border-radius: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section .cta-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gradient-main);
+      opacity: 0.07;
+      border-radius: 32px;
+    }
+
+    .cta-section h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .cta-section p {
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .cta-section .btn-primary {
+      position: relative;
+    }
+
+    /* ============================================ */
+    /*  FOOTER                                      */
+    /* ============================================ */
+    .footer {
+      padding: 60px 0 30px;
+      border-top: 1px solid var(--color-glass-border);
+    }
+
+    .footer-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 50px;
+    }
+
+    .footer-brand .nav-logo {
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .footer-brand p {
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 300px;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+
+    .footer-col a:hover {
+      color: var(--color-accent-purple);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .social-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .social-link:hover {
+      background: var(--color-accent-purple);
+      color: #0c0a15;
+      transform: translateY(-3px);
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 30px;
+      border-top: 1px solid var(--color-glass-border);
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ============================================ */
+    /*  RESPONSIVE                                  */
+    /* ============================================ */
+    @media (max-width: 1024px) {
+
+      .steps-grid,
+      .testimonial-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .step-card:not(:last-child)::after {
+        display: none;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .nav-toggle {
+        display: flex;
+      }
+
+      .nav-links.active {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: rgba(12, 10, 21, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 24px;
+        gap: 16px;
+        border-bottom: 1px solid var(--color-glass-border);
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .about-visual {
+        order: -1;
+      }
+
+      .steps-grid,
+      .testimonial-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .game-board {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+        padding: 16px;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 {
+        font-size: 2.4rem;
+      }
+
+      .game-board {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .cta-section .cta-box {
+        padding: 50px 24px;
+      }
+    }
+
+    /* ============================================ */
+    /*  MODAL                                       */
+    /* ============================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s var(--ease-out-expo), visibility 0.35s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background: rgba(19, 15, 36, 0.95);
+      border: 1px solid var(--color-glass-border);
+      border-radius: 24px;
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      padding: 40px;
+      max-width: 440px;
+      width: 100%;
+      position: relative;
+      transform: translateY(30px) scale(0.95);
+      transition: transform 0.4s var(--ease-out-expo);
+      text-align: center;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      color: var(--color-text-muted);
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--color-text);
+    }
+
+    .modal-number {
+      font-family: var(--font-display);
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .modal-name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .modal-category {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: var(--color-glass);
+      border: 1px solid var(--color-glass-border);
+      color: var(--color-accent-gold);
+      margin-bottom: 20px;
+    }
+
+    .modal-desc {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    .modal-divider {
+      width: 60px;
+      height: 2px;
+      background: var(--gradient-main);
+      margin: 20px auto;
+      border-radius: 1px;
+    }
+
+    .board-cell.active {
+      border-color: rgba(167, 139, 250, 0.5);
+      background: rgba(167, 139, 250, 0.1);
+      box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="nav-logo">✦ Ліла</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">Про гру</a></li>
+        <li><a href="#board">Ігрове поле</a></li>
+        <li><a href="#how">Як грати</a></li>
+        <li><a href="#testimonials">Відгуки</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="blur-circle"></div>
+      <div class="blur-circle"></div>
+      <div class="blur-circle"></div>
+      <div class="blur-circle"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">✦ Стародавня гра самопізнання</div>
+      <h1>
+        <span class="accent">Ліла:</span><br />Гра Життя
+      </h1>
+      <p class="hero-subtitle">
+        Подорож крізь 72 стани буття. Трансформуй своє розуміння
+        себе та світу через мудрість, якій понад 2000 років.
+      </p>
+      <div class="hero-cta">
+        <a href="#board" class="btn-primary">
+          Почати подорож
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Прокрутіть</span>
+      <div class="line"></div>
+    </div>
+  </section>
+
+  <!-- ========== ABOUT ========== -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-visual reveal">
+          <div class="mandala"></div>
+          <div class="stat-card glass-card top">
+            <div class="number">72</div>
+            <div class="label">Стани буття</div>
+          </div>
+          <div class="stat-card glass-card bottom">
+            <div class="number">2000+</div>
+            <div class="label">Років мудрості</div>
+          </div>
+        </div>
+        <div class="about-text reveal">
+          <div class="section-label">Про гру</div>
+          <h2 class="section-title">Дзеркало твоєї душі</h2>
+          <p class="section-desc">
+            Ліла — це стародавня індійська гра, яка є картою людської свідомості.
+            Кожна клітинка ігрового поля символізує певний стан буття — від
+            найнижчих пристрастей до найвищої мудрості.
+          </p>
+          <p class="section-desc" style="margin-top: 16px;">
+            Ця гра — не змагання. Це інструмент самодослідження, де кожен хід
+            відкриває нові горизонти розуміння себе.
+          </p>
+          <ul class="about-features" style="margin-top: 24px;">
+            <li>
+              <span class="icon">✦</span>
+              <span>Карта свідомості з 72 унікальних станів буття</span>
+            </li>
+            <li>
+              <span class="icon">✦</span>
+              <span>Стріли та змії як символи підйому та падіння духу</span>
+            </li>
+            <li>
+              <span class="icon">✦</span>
+              <span>Глибока філософія Веданти в ігровій формі</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BOARD PREVIEW ========== -->
+  <section class="board-section" id="board">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-label">Ігрове поле</div>
+        <h2 class="section-title">72 стани буття</h2>
+        <p class="section-desc">
+          Кожна клітинка — це відображення певного стану свідомості.
+          Наведіть мишку, щоб відчути енергію поля.
+        </p>
+      </div>
+      <div class="game-board reveal" id="gameBoard">
+        <!-- Cells generated via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HOW IT WORKS ========== -->
+  <section class="how-section" id="how">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-label">Як це працює</div>
+        <h2 class="section-title">Три кроки до подорожі</h2>
+        <p class="section-desc">
+          Ліла — це простий, але глибокий процес,
+          який поєднує намір, долю та усвідомлення.
+        </p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card glass-card reveal">
+          <div class="step-number">01</div>
+          <div class="step-icon">🙏</div>
+          <h3>Формування запиту</h3>
+          <p>Зосередься на питанні або сфері життя, яку хочеш дослідити. Сформулюй свій намір чітко та щиро.</p>
+        </div>
+        <div class="step-card glass-card reveal">
+          <div class="step-number">02</div>
+          <div class="step-icon">🎲</div>
+          <h3>Кидок кубика</h3>
+          <p>Кинь кубик і довірся грі. Число, що випало — це не випадковість, а відповідь всесвіту на твій запит.</p>
+        </div>
+        <div class="step-card glass-card reveal">
+          <div class="step-number">03</div>
+          <div class="step-icon">🌟</div>
+          <h3>Рух по полю</h3>
+          <p>Переміщуйся по полю та читай опис стану буття. Це дзеркало, яке відображає твій поточний стан.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TESTIMONIALS ========== -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-label">Відгуки</div>
+        <h2 class="section-title">Що кажуть гравці</h2>
+        <p class="section-desc">
+          Тисячі людей вже пройшли цю подорож і відкрили нові грані себе.
+        </p>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card glass-card reveal">
+          <div class="testimonial-quote">"</div>
+          <p class="testimonial-text">
+            Ліла стала для мене справжнім дзеркалом. Кожна гра відкривала ті сторони
+            мого життя, які я не помічала. Це набагато більше, ніж просто гра.
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">ОК</div>
+            <div>
+              <div class="testimonial-name">Олена Ковальчук</div>
+              <div class="testimonial-role">Психолог, Київ</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card glass-card reveal">
+          <div class="testimonial-quote">"</div>
+          <p class="testimonial-text">
+            Після першої гри я зрозумів, що стояв на місці вже кілька років.
+            Ліла допомогла побачити шлях вперед і зробити перший крок.
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">АМ</div>
+            <div>
+              <div class="testimonial-name">Андрій Мельник</div>
+              <div class="testimonial-role">Підприємець, Львів</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card glass-card reveal">
+          <div class="testimonial-quote">"</div>
+          <p class="testimonial-text">
+            Неймовірний інструмент для самопізнання. Рекомендую всім, хто шукає
+            відповіді всередині себе. Древня мудрість працює і сьогодні.
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">МШ</div>
+            <div>
+              <div class="testimonial-name">Марія Шевченко</div>
+              <div class="testimonial-role">Вчителька йоги, Одеса</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CTA ========== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-box glass-card reveal">
+        <h2>Готові розпочати свою<br />подорож самопізнання?</h2>
+        <p>Долучайтесь до тисяч людей, які вже відкрили нові горизонти через Лілу.</p>
+        <a href="#hero" class="btn-primary">
+          Почати подорож
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo">✦ Ліла</a>
+          <p>
+            Стародавня гра самопізнання, яка допомагає зрозуміти
+            себе та свій шлях у житті.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Telegram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
+              </svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+            </a>
+            <a href="#" class="social-link" aria-label="YouTube">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+                <path d="m10 15 5-3-5-3z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Навігація</h4>
+          <ul>
+            <li><a href="#about">Про гру</a></li>
+            <li><a href="#board">Ігрове поле</a></li>
+            <li><a href="#how">Як грати</a></li>
+            <li><a href="#testimonials">Відгуки</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Ресурси</h4>
+          <ul>
+            <li><a href="#">Блог</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Книги</a></li>
+            <li><a href="#">Вебінари</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Контакти</h4>
+          <ul>
+            <li><a href="mailto:hello@leela.ua">hello@leela.ua</a></li>
+            <li><a href="tel:+380991234567">+38 (099) 123-45-67</a></li>
+            <li><a href="#">Київ, Україна</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Ліла. Всі права захищені.</span>
+        <span>Створено з ✦ та любов'ю</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== MODAL ========== -->
+  <div class="modal-overlay" id="cellModal">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-number" id="modalNumber"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-category" id="modalCategory"></div>
+      <div class="modal-divider"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+    </div>
+  </div>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    // ── Navbar scroll effect ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ── Mobile nav toggle ──
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+    // Close mobile nav on link click
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => navLinks.classList.remove('active'));
+    });
+
+    // ── Board data: name, description, category ──
+    const boardData = [
+      { name: 'Народження', desc: 'Початок подорожі. Душа входить у гру життя, обираючи тіло та обставини для свого росту.', cat: 'Фізичний план' },
+      { name: 'Майя', desc: 'Ілюзія, яка покриває реальність. Світ здається тим, чим не є. Перший виклик гравця — побачити крізь покрови.', cat: 'Фізичний план' },
+      { name: 'Гнів', desc: 'Руйнівна сила, що спалює розум. Гнів затьмарює судження і веде до падіння на нижчі рівні.', cat: 'Фізичний план' },
+      { name: 'Жадібність', desc: 'Ненаситне бажання володіти більшим. Жадібність прив\'язує до матеріального і не дає піднятися.', cat: 'Фізичний план' },
+      { name: 'Фізичний план', desc: 'Рівень тілесного існування. Тут свідомість зосереджена на виживанні, їжі та базових інстинктах.', cat: 'Фізичний план' },
+      { name: 'Ілюзія', desc: 'Глибоке зачарування зовнішніми формами. Гравець не бачить сутності речей за їхнім виглядом.', cat: 'Фізичний план' },
+      { name: 'Гордість', desc: 'Хибне відчуття переваги над іншими. Гордість створює бар\'єр між душею та істиною.', cat: 'Фізичний план' },
+      { name: 'Заздрість', desc: 'Біль від чужого успіху. Заздрість роз\'їдає серце і не дає бачити власні дарунки.', cat: 'Фізичний план' },
+      { name: 'Чуттєвість', desc: 'Занурення у відчуття тіла. Чуттєвість може бути дверима до вищого, або пасткою нижчого.', cat: 'Астральний план' },
+      { name: 'Очищення', desc: 'Процес звільнення від накопичених токсинів розуму і тіла. Стрілка вгору — перший підйом свідомості.', cat: 'Астральний план' },
+      { name: 'Розваги', desc: 'Пошук задоволення у зовнішніх стимулах. Розваги дають тимчасове полегшення, але не справжнє щастя.', cat: 'Астральний план' },
+      { name: 'Зависть', desc: 'Порівняння себе з іншими. Зависть відбирає енергію та спрямовує її у деструктивне русло.', cat: 'Астральний план' },
+      { name: 'Нікчемність', desc: 'Відчуття власної непотрібності. Найнижча точка, звідки починається справжнє переродження.', cat: 'Астральний план' },
+      { name: 'Астральний план', desc: 'Тонкий рівень емоцій та бажань. Тут свідомість починає усвідомлювати свої почуття.', cat: 'Астральний план' },
+      { name: 'План фантазії', desc: 'Світ уяви та мрій. Фантазії можуть бути джерелом натхнення або відволікання від реальності.', cat: 'Астральний план' },
+      { name: 'Ревнощі', desc: 'Страх втратити те, що вважаєш своїм. Ревнощі виникають із прив\'язаності та невпевненості.', cat: 'Астральний план' },
+      { name: 'Співчуття', desc: 'Здатність відчувати біль інших як свій. Стрілка вгору — серце відкривається до вищих вібрацій.', cat: 'Небесний план' },
+      { name: 'Радість', desc: 'Природний стан душі, коли вона звільнена від страждань. Радість приходить зсередини.', cat: 'Небесний план' },
+      { name: 'План карми', desc: 'Рівень дій та їхніх наслідків. Кожен вчинок створює відбиток, що визначає подальший шлях.', cat: 'Небесний план' },
+      { name: 'Милосердя', desc: 'Безумовна доброта до всіх істот. Милосердя — ознака зрілої душі, що піднялася над егоїзмом.', cat: 'Небесний план' },
+      { name: 'Доброчинність', desc: 'Безкорисливе служіння іншим. Стрілка вгору — діяння без очікування нагороди піднімає на вищі плани.', cat: 'Небесний план' },
+      { name: 'Спокута', desc: 'Визнання своїх помилок та бажання їх виправити. Спокута очищує карму минулого.', cat: 'Небесний план' },
+      { name: 'Небесний план', desc: 'Рівень чистих емоцій та духовних переживань. Тут свідомість торкається божественного.', cat: 'Небесний план' },
+      { name: 'Погана компанія', desc: 'Оточення, що тягне вниз. Змія — падіння через вплив деструктивних людей та ідей.', cat: 'Небесний план' },
+      { name: 'Добра компанія', desc: 'Оточення мудрих та чистих людей. Сатсанг підносить свідомість до нових висот.', cat: 'План реальності' },
+      { name: 'Печаль', desc: 'Глибокий біль душі. Печаль може стати каталізатором трансформації, якщо прийняти її.', cat: 'План реальності' },
+      { name: 'Самовіддача', desc: 'Повне вручення себе вищій силі. Відпускання контролю парадоксально дає свободу.', cat: 'План реальності' },
+      { name: 'Безкорисливість', desc: 'Дія без очікування результату. Нішкама-карма — вищий ідеал Бхагавад-Гіти.', cat: 'План реальності' },
+      { name: 'План реальності', desc: 'Рівень, де гравець починає бачити речі такими, якими вони є. Стрілка вгору.', cat: 'План реальності' },
+      { name: 'Духовна відданість', desc: 'Глибока любов та відданість божественному. Бхакті — шлях серця.', cat: 'План реальності' },
+      { name: 'Темнота', desc: 'Невігластво, що покриває істину. Змія — навіть з високих планів можна впасти у темряву.', cat: 'План реальності' },
+      { name: 'Правильна діяльність', desc: 'Дії у гармонії з дхармою. Кожен крок здійснюється з усвідомленням та відповідальністю.', cat: 'План реальності' },
+      { name: 'Знання', desc: 'Джняна — розуміння природи реальності. Знання руйнує ілюзії та звільняє свідомість.', cat: 'Повітряний план' },
+      { name: 'Повітряний план', desc: 'Тонкий рівень розуму та інтелекту. Тут свідомість стає легкою та проникливою.', cat: 'Повітряний план' },
+      { name: 'Ясновидіння', desc: 'Здатність бачити за межами фізичного. Інтуїція відкривається на цьому рівні.', cat: 'Повітряний план' },
+      { name: 'Совість', desc: 'Внутрішній голос розрізнення. Совість — компас душі на шляху до істини.', cat: 'Повітряний план' },
+      { name: 'Блаженство', desc: 'Ананда — глибока радість буття. Стрілка вгору — торкання вічного щастя.', cat: 'Повітряний план' },
+      { name: 'Нейтральний план', desc: 'Рівновага між усіма силами. Тут немає боротьби — лише спокійне спостереження.', cat: 'Повітряний план' },
+      { name: 'Тама', desc: 'Інерція, лінь, темрява розуму. Змія — тамас тягне свідомість у сон.', cat: 'Повітряний план' },
+      { name: 'Рівновага', desc: 'Баланс між трьома гунами. Рівновага — передумова для піднесення на вищі плани.', cat: 'Повітряний план' },
+      { name: 'Саттва', desc: 'Чистота, ясність, гармонія. Саттвічний стан — основа для духовного зростання.', cat: 'Людський план' },
+      { name: 'Позитивний інтелект', desc: 'Розум, спрямований на пізнання істини. Інтелект стає інструментом звільнення.', cat: 'Людський план' },
+      { name: 'Людський план', desc: 'Рівень усвідомленого людського існування. Тут починається справжня духовна робота.', cat: 'Людський план' },
+      { name: 'Неведення', desc: 'Авід\'я — фундаментальне незнання своєї природи. Змія — головна перешкода на шляху.', cat: 'Людський план' },
+      { name: 'Правильна поведінка', desc: 'Дії відповідно до вищих принципів. Стрілка вгору — етична поведінка підносить свідомість.', cat: 'Людський план' },
+      { name: 'Розрізнення', desc: 'Вівека — здатність відрізняти реальне від ілюзорного, вічне від тимчасового.', cat: 'Людський план' },
+      { name: 'Вибір', desc: 'Момент, коли гравець стоїть на роздоріжжі. Кожен вибір визначає подальший шлях.', cat: 'Людський план' },
+      { name: 'Пракріті', desc: 'Первинна природа, матеріальна основа всесвіту. Розуміння пракріті — крок до звільнення.', cat: 'Людський план' },
+      { name: 'Космічний план', desc: 'Рівень, де індивідуальна свідомість починає зливатися з космічною. Розширення меж.', cat: 'Космічний план' },
+      { name: 'Насолода', desc: 'Божественне задоволення від самого процесу буття. Вище простих чуттєвих задоволень.', cat: 'Космічний план' },
+      { name: 'Нестабільність', desc: 'Коливання між вищими та нижчими станами. Навіть великий прогрес може бути нестійким.', cat: 'Космічний план' },
+      { name: 'Внутрішня Істина', desc: 'Пряме пізнання реальності зсередини. Стрілка вгору — інтуїтивне знання перевершує інтелект.', cat: 'Космічний план' },
+      { name: 'Апатія', desc: 'Втрата інтересу до життя. Змія — духовна байдужість зупиняє прогрес.', cat: 'Космічний план' },
+      { name: 'Раджас', desc: 'Пристрасть, активність, неспокій. Раджас рухає, але без мудрості веде у хаос.', cat: 'Космічний план' },
+      { name: 'Земля', desc: 'Повернення до основ. Заземлення потрібне навіть для найвищих духовних злетів.', cat: 'Космічний план' },
+      { name: 'Практика', desc: 'Садхана — регулярна духовна дисципліна. Без практики знання залишається теоретичним.', cat: 'Космічний план' },
+      { name: 'План Брахмана', desc: 'Рівень абсолютної реальності. Свідомість торкається безмежного Брахмана.', cat: 'План Брахмана' },
+      { name: 'Божественна свідомість', desc: 'Переживання єдності з усім сущим. Межі між «я» та світом розчиняються.', cat: 'План Брахмана' },
+      { name: 'Сяйво', desc: 'Теджас — внутрішнє світло, що сяє крізь очищену свідомість на цьому рівні.', cat: 'План Брахмана' },
+      { name: 'Тамас', desc: 'Глибока темрява на високому рівні. Змія — навіть біля вершини можна впасти.', cat: 'План Брахмана' },
+      { name: 'Ясність', desc: 'Кристальна чистота свідомості. Все бачиться таким, яким воно є насправді.', cat: 'План Брахмана' },
+      { name: 'Текучість', desc: 'Здатність адаптуватися і рухатися з потоком життя без опору.', cat: 'План Брахмана' },
+      { name: 'Духовна сила', desc: 'Сіддхі — надзвичайні здібності, що з\'являються як побічний ефект духовної практики.', cat: 'План Брахмана' },
+      { name: 'Феноменальний план', desc: 'Рівень, де всі явища сприймаються як прояви єдиної свідомості.', cat: 'Феноменальний план' },
+      { name: 'Щастя', desc: 'Сукха — справжнє, незалежне від обставин щастя. Природний стан звільненої душі.', cat: 'Феноменальний план' },
+      { name: 'План Вішну', desc: 'Рівень збереження та підтримки всесвіту. Свідомість стає космічною.', cat: 'Феноменальний план' },
+      { name: 'Радості', desc: 'Множинні виміри божественної радості, що перевершують земне розуміння щастя.', cat: 'Феноменальний план' },
+      { name: 'Саттва (вища)', desc: 'Найчистіша форма саттви. Абсолютна прозорість свідомості.', cat: 'Феноменальний план' },
+      { name: 'План Рудри', desc: 'Рівень трансформації та розчинення. Шива руйнує ілюзії, залишаючи чисту істину.', cat: 'Феноменальний план' },
+      { name: 'Космічна свідомість', desc: 'Повне пробудження. Стрілка вгору — свідомість охоплює весь всесвіт.', cat: 'Абсолют' },
+      { name: 'Вайкунтха', desc: 'Обитель вічного блаженства, звідки немає повернення у страждання.', cat: 'Абсолют' },
+      { name: 'Абсолют', desc: 'Мокша — повне звільнення. Гравець виходить за межі гри. Кінцева мета всього існування.', cat: 'Абсолют' }
+    ];
+    const specialCells = [4, 9, 16, 20, 28, 36, 44, 52, 60, 68];
+
+    const gameBoard = document.getElementById('gameBoard');
+    const modal = document.getElementById('cellModal');
+    const modalClose = document.getElementById('modalClose');
+    let activeCell = null;
+
+    for (let i = 0; i < 72; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'board-cell' + (specialCells.includes(i) ? ' special' : '');
+      cell.innerHTML = `<span>${i + 1}</span>`;
+      cell.title = boardData[i].name;
+      cell.style.transitionDelay = `${(i % 8) * 30}ms`;
+      cell.dataset.index = i;
+      cell.addEventListener('click', () => openCellModal(i, cell));
+      gameBoard.appendChild(cell);
+    }
+
+    function openCellModal(index, cell) {
+      const data = boardData[index];
+      document.getElementById('modalNumber').textContent = index + 1;
+      document.getElementById('modalName').textContent = data.name;
+      document.getElementById('modalCategory').textContent = data.cat;
+      document.getElementById('modalDesc').textContent = data.desc;
+      if (activeCell) activeCell.classList.remove('active');
+      cell.classList.add('active');
+      activeCell = cell;
+      modal.classList.add('active');
+    }
+
+    function closeCellModal() {
+      modal.classList.remove('active');
+      if (activeCell) {
+        activeCell.classList.remove('active');
+        activeCell = null;
+      }
+    }
+
+    modalClose.addEventListener('click', closeCellModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeCellModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCellModal();
+    });
+
+    // ── Scroll reveal (Intersection Observer) ──
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // ── Board cell subtle glow on hover (mouse tracking) ──
+    gameBoard.addEventListener('mousemove', (e) => {
+      const rect = gameBoard.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      gameBoard.style.setProperty('--glow-x', x + 'px');
+      gameBoard.style.setProperty('--glow-y', y + 'px');
+    });
+
+    // ── Parallax effect on hero blur circles ──
+    const blurCircles = document.querySelectorAll('.blur-circle');
+    window.addEventListener('mousemove', (e) => {
+      const mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const my = (e.clientY / window.innerHeight - 0.5) * 2;
+      blurCircles.forEach((circle, i) => {
+        const speed = (i + 1) * 8;
+        circle.style.transform = `translate(${mx * speed}px, ${my * speed}px)`;
+      });
+    });
+
+    // ── Smooth scroll for all anchor links ──
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
